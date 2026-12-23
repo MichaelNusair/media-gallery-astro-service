@@ -1,0 +1,78 @@
+---
+import type { MediaItem as MediaItemType } from '@/types';
+import type { DesignSettings } from '@tolstoy/media-gallery-service-api';
+
+export interface Props {
+  media: MediaItemType;
+  index: number;
+  design: DesignSettings;
+  className?: string;
+  containerClass?: string;
+  isDesktop?: boolean;
+}
+
+const { media, index, design, className = '', containerClass = '', isDesktop = true } = Astro.props;
+
+const settings = isDesktop ? design.desktopSettings : design.mobileSettings;
+const objectFit = settings.objectFit || 'cover';
+const imageOrientation = settings.imageOrientation || 'square';
+
+let orientationStyle = '';
+if (imageOrientation === 'portrait') {
+  orientationStyle = 'aspect-ratio: 3/4;';
+} else if (imageOrientation === 'landscape') {
+  orientationStyle = 'aspect-ratio: 4/3;';
+} else if (imageOrientation === 'square') {
+  orientationStyle = 'aspect-ratio: 1/1;';
+}
+
+const videoSettings = design.video || {};
+const autoPlay = videoSettings.autoPlay || false;
+const muted = videoSettings.muted !== false;
+const loop = videoSettings.loop !== false;
+---
+
+<div class={`tolstoy-media-container ${containerClass}`}>
+  {
+    media.type === 'video' ? (
+      <video
+        class={`tolstoy-media ${className}`}
+        data-index={index}
+        data-type="video"
+        src={media.src}
+        poster={media.thumb}
+        muted={muted}
+        loop={loop}
+        playsinline
+        autoplay={autoPlay}
+        controls={!autoPlay}
+        style={`object-fit: ${objectFit}; ${orientationStyle}`}
+      />
+    ) : (
+      <img
+        src={media.src}
+        alt={`Product media ${index + 1}`}
+        class={`tolstoy-media ${className}`}
+        data-index={index}
+        data-type="image"
+        loading={index === 0 ? 'eager' : 'lazy'}
+        style={`object-fit: ${objectFit}; ${orientationStyle}`}
+      />
+    )
+  }
+  <slot />
+</div>
+
+<style>
+  .tolstoy-media-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .tolstoy-media {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>

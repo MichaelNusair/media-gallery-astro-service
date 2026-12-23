@@ -1,0 +1,25 @@
+---
+import type { GalleryContext } from '@/types';
+import { liquidComment, liquidFor, liquidIf } from '@/utils/liquid-helpers';
+
+export interface Props {
+  context: GalleryContext;
+  className?: string;
+  children: any;
+}
+
+const { context, className = '', children } = Astro.props;
+const { sectionId, design } = context;
+const sanitizedId = sectionId.replace(/[^a-zA-Z0-9]/g, '_');
+---
+
+<div id={`tolstoy-gallery-${sanitizedId}`} class={`tolstoy-gallery ${className}`} data-section-id={sectionId}>
+  <slot />
+</div>
+
+<style>
+  .tolstoy-gallery {
+    position: relative;
+    width: 100%;
+  }
+</style>

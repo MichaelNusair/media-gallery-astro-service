@@ -1,0 +1,113 @@
+---
+import BaseGalleryLayout from '@/components/BaseGalleryLayout.astro';
+import MediaItem from '@/components/MediaItem.astro';
+import type { LayoutProps } from '@/types';
+
+export interface Props extends LayoutProps {}
+
+const { context } = Astro.props;
+const { gallery, design, sectionId } = context;
+const sanitizedId = sectionId.replace(/[^a-zA-Z0-9]/g, '_');
+---
+
+<BaseGalleryLayout context={context} className="tolstoy-slider-no-thumbnails">
+  <div id={`main-slider-${sanitizedId}`} class="splide">
+    <div class="splide__track">
+      <ul class="splide__list">
+        {
+          gallery.map((media, index) => (
+            <li class="splide__slide">
+              <MediaItem media={media} index={index} design={design} isDesktop={false} className="splide__slide__media">
+                <button
+                  type="button"
+                  class="tolstoy-media-zoom-btn"
+                  data-media-index={index}
+                  style={`opacity: ${index === 0 ? '1' : '0'};`}
+                  aria-label={`Zoom ${media.type} ${index + 1}`}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" role="presentation">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                  </svg>
+                </button>
+              </MediaItem>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <ul class="splide__pagination"></ul>
+  </div>
+</BaseGalleryLayout>
+
+<style define:vars={{ sanitizedId }}>
+  .tolstoy-slider-no-thumbnails {
+    overflow-x: hidden;
+  }
+
+  .tolstoy-slider-no-thumbnails .splide__track {
+    overflow: hidden;
+  }
+
+  .tolstoy-slider-no-thumbnails .splide__list {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .tolstoy-slider-no-thumbnails .splide__slide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .tolstoy-slider-no-thumbnails .tolstoy-media-zoom-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: opacity 0.3s ease;
+  }
+
+  .tolstoy-slider-no-thumbnails .tolstoy-media-zoom-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: #000;
+    stroke-width: 2;
+  }
+
+  .tolstoy-slider-no-thumbnails .splide__pagination {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    z-index: 5;
+  }
+
+  .tolstoy-slider-no-thumbnails .splide__pagination__page {
+    width: 8px;
+    height: 8px;
+    background: rgba(0, 0, 0, 0.3);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .tolstoy-slider-no-thumbnails .splide__pagination__page.is-active {
+    background: rgba(0, 0, 0, 0.8);
+  }
+</style>
